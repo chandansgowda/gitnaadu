@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { ProgressAnalyzer } from "./ProgressAnalyzer";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Sheet,
@@ -23,7 +24,7 @@ import {
 
 const DIFF_COLORS = {
     beginner: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
-    intermediate: "text-yellow border-yellow/40 bg-yellow/10",
+    intermediate: "text-blue-400 border-blue-500/40 bg-blue-500/10",
     advanced: "text-rose-400 border-rose-500/40 bg-rose-500/10",
 };
 
@@ -56,16 +57,10 @@ export const ChallengePanel = ({
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent
-                side={side}
-                className={
-                    "bg-surface-1 border-surface-3 text-white p-0 overflow-hidden flex flex-col " +
-                    (side === "bottom"
-                        ? "h-[88dvh] rounded-t-2xl pb-safe"
-                        : "w-full sm:max-w-md md:max-w-lg")
-                }
-                data-testid="challenge-sheet"
-            >
+        <SheetContent
+    side={side}
+    className="flex flex-col p-0"
+    >
                 {side === "bottom" && (
                     <div className="mx-auto mt-2.5 -mb-1 h-1 w-10 rounded-full bg-surface-3 flex-shrink-0" />
                 )}
@@ -189,6 +184,7 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
             <div className="px-3 pb-2">
                 <CertificateCard done={doneCount} total={challenges.length} onOpen={onOpenCertificate} />
             </div>
+
             <ul className="px-3 pb-3 space-y-2">
                 {challenges.map((c) => {
                     const isDone = !!completed[c.id];
@@ -279,7 +275,16 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                         </li>
                     );
                 })}
-            </ul>
+                        </ul>
+
+            {/* Personal Progress Analyzer */}
+            <div className="px-3 pb-3">
+                <ProgressAnalyzer
+                    challenges={challenges}
+                    completed={completed}
+                />
+            </div>
+
             <div className="px-5 py-4 border-t border-surface-3 flex items-center justify-between">
                 <span className="text-[11px] text-zinc-500">
                     Progress persists in your browser
@@ -372,17 +377,20 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <p
-                                        className={
-                                            "text-sm " +
-                                            (isDone
-                                                ? "text-zinc-500 line-through"
-                                                : isCurrent
-                                                    ? "text-white"
-                                                    : "text-zinc-400")
-                                        }
-                                    >
-                                        {s.text}
-                                    </p>
+    className={
+        "text-sm select-none " +
+        (isDone
+            ? "text-zinc-500 line-through"
+            : isCurrent
+                ? "text-white"
+                : "text-zinc-400")
+    }
+    onCopy={(e) => e.preventDefault()}
+    onCut={(e) => e.preventDefault()}
+    onContextMenu={(e) => e.preventDefault()}
+>
+    {s.text}
+</p>
                                     
                                 </div>
                             </div>
