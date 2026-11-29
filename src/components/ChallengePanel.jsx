@@ -51,19 +51,18 @@ export const ChallengePanel = ({
         return { done, total: challenges.all.length };
     }, [completed, challenges.all.length]);
 
-    // `viewMode` is controlled by parent — "list" or "active".
-    // If there's no active challenge we always show the list.
     const effectiveView = !active ? "list" : viewMode;
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-    side={side}
-    className="flex flex-col p-0"
-    >
+            <SheetContent
+                side={side}
+                className="flex flex-col p-0"
+            >
                 {side === "bottom" && (
                     <div className="mx-auto mt-2.5 -mb-1 h-1 w-10 rounded-full bg-surface-3 flex-shrink-0" />
                 )}
+
                 <SheetHeader className="px-5 py-4 border-b border-surface-3 bg-surface-2/40 space-y-0">
                     <SheetTitle className="flex items-center gap-2 font-black tracking-tight text-base pr-10">
                         {effectiveView === "active" && active ? (
@@ -78,11 +77,13 @@ export const ChallengePanel = ({
                         ) : (
                             <Trophy className="w-4 h-4 text-yellow" />
                         )}
+
                         <span className="truncate">
                             {effectiveView === "active" && active
                                 ? active.title
                                 : "Guided Challenges"}
                         </span>
+
                         <span
                             className="ml-auto text-[11px] font-mono text-zinc-400 whitespace-nowrap"
                             data-testid="challenge-stats"
@@ -121,9 +122,9 @@ export const ChallengePanel = ({
     );
 };
 
-// Locked until every challenge is done, then opens the certificate dialog.
 const CertificateCard = ({ done, total, onOpen }) => {
     const unlocked = total > 0 && done >= total;
+
     if (unlocked)
         return (
             <button
@@ -134,15 +135,20 @@ const CertificateCard = ({ done, total, onOpen }) => {
                 <div className="w-9 h-9 rounded-md flex items-center justify-center flex-shrink-0 bg-yellow text-black">
                     <Award className="w-5 h-5" />
                 </div>
+
                 <div className="min-w-0 flex-1">
-                    <div className="font-bold text-sm text-white">Your certificate is ready</div>
+                    <div className="font-bold text-sm text-white">
+                        Your certificate is ready
+                    </div>
                     <p className="text-[11px] text-zinc-300 leading-snug mt-0.5">
                         All {total} challenges done. Claim your certificate of completion.
                     </p>
                 </div>
+
                 <ChevronRight className="w-4 h-4 text-yellow flex-shrink-0" />
             </button>
         );
+
     return (
         <div
             className="px-4 py-3 flex items-center gap-3 rounded-md border border-dashed border-surface-3 bg-surface-2/20"
@@ -151,18 +157,26 @@ const CertificateCard = ({ done, total, onOpen }) => {
             <div className="w-9 h-9 rounded-md flex items-center justify-center flex-shrink-0 bg-surface-2 text-zinc-500 border border-surface-3">
                 <Lock className="w-4 h-4" />
             </div>
+
             <div className="min-w-0 flex-1">
-                <div className="font-bold text-sm text-zinc-300">Certificate of completion</div>
+                <div className="font-bold text-sm text-zinc-300">
+                    Certificate of completion
+                </div>
+
                 <p className="text-[11px] text-zinc-500 leading-snug mt-0.5">
                     Finish all {total} challenges to unlock it.
                 </p>
+
                 <div className="mt-2 flex items-center gap-2">
                     <div className="flex-1 h-1 rounded-full bg-surface-3 overflow-hidden">
                         <div
                             className="h-full bg-yellow transition-all"
-                            style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }}
+                            style={{
+                                width: `${total ? Math.round((done / total) * 100) : 0}%`,
+                            }}
                         />
                     </div>
+
                     <span className="text-[10px] font-mono text-zinc-500">
                         {done}/{total}
                     </span>
@@ -172,8 +186,18 @@ const CertificateCard = ({ done, total, onOpen }) => {
     );
 };
 
-const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onReset, onResetOne, onOpenCertificate }) => {
+const ChallengeList = ({
+    challenges,
+    progress,
+    completed,
+    activeId,
+    onStart,
+    onReset,
+    onResetOne,
+    onOpenCertificate,
+}) => {
     const doneCount = challenges.filter((c) => completed[c.id]).length;
+
     return (
         <div className="flex-1 overflow-auto" data-testid="challenge-list">
             <div className="px-5 py-3 text-[11px] text-zinc-400 leading-relaxed">
@@ -181,8 +205,13 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                 step auto-completes when its goal is reached. Finish them all
                 to earn your certificate.
             </div>
+
             <div className="px-3 pb-2">
-                <CertificateCard done={doneCount} total={challenges.length} onOpen={onOpenCertificate} />
+                <CertificateCard
+                    done={doneCount}
+                    total={challenges.length}
+                    onOpen={onOpenCertificate}
+                />
             </div>
 
             <ul className="px-3 pb-3 space-y-2">
@@ -191,6 +220,7 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                     const inProgress = !isDone && (progress?.[c.id] || 0) > 0;
                     const isActive = activeId === c.id;
                     const stepsDone = progress?.[c.id] || 0;
+
                     return (
                         <li
                             key={c.id}
@@ -224,11 +254,13 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                                         <Flag className="w-4 h-4" />
                                     )}
                                 </div>
+
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <span className="font-bold text-sm text-white">
                                             {c.title}
                                         </span>
+
                                         <span
                                             className={
                                                 "px-1.5 py-0.5 text-[9px] uppercase tracking-wider font-bold rounded-sm border " +
@@ -237,11 +269,13 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                                         >
                                             {c.difficulty}
                                         </span>
+
                                         {isDone && (
                                             <span className="px-1.5 py-0.5 text-[9px] uppercase tracking-wider font-bold rounded-sm bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
                                                 done
                                             </span>
                                         )}
+
                                         {inProgress && (
                                             <span
                                                 className="px-1.5 py-0.5 text-[9px] uppercase tracking-wider font-bold rounded-sm bg-yellow/15 text-yellow border border-yellow/40"
@@ -251,12 +285,15 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                                             </span>
                                         )}
                                     </div>
+
                                     <p className="text-[11px] text-zinc-400 leading-snug mt-1 line-clamp-2">
                                         {c.intro}
                                     </p>
                                 </div>
+
                                 <ChevronRight className="w-4 h-4 text-zinc-500 flex-shrink-0" />
                             </button>
+
                             {(inProgress || isDone) && (
                                 <div className="px-4 py-1.5 border-t border-surface-3/60 bg-surface-1/30 flex justify-end">
                                     <button
@@ -275,7 +312,7 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                         </li>
                     );
                 })}
-                        </ul>
+            </ul>
 
             {/* Personal Progress Analyzer */}
             <div className="px-3 pb-3">
@@ -289,6 +326,7 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                 <span className="text-[11px] text-zinc-500">
                     Progress persists in your browser
                 </span>
+
                 <Button
                     variant="ghost"
                     size="sm"
@@ -304,9 +342,30 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
     );
 };
 
-const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, onOpenCertificate }) => {
+
+
+const ActiveChallenge = ({
+    challenge,
+    stepIndex,
+    onStop,
+    onViewList,
+    allDone,
+    onOpenCertificate,
+}) => {
     const done = stepIndex >= challenge.steps.length;
     const progress = Math.round((stepIndex / challenge.steps.length) * 100);
+
+    // Prevent copying, cutting, selecting and dragging challenge content.
+    const preventContentActions = (e) => {
+        e.preventDefault();
+    };
+
+    const contentProtection = {
+        onContextMenu: preventContentActions,
+        onCopy: preventContentActions,
+        onCut: preventContentActions,
+        onDragStart: preventContentActions,
+    };
 
     return (
         <div className="flex-1 flex flex-col min-h-0" data-testid="challenge-active">
@@ -321,18 +380,28 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                         {challenge.difficulty}
                     </span>
                 </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">
+
+                <p
+                    className="text-xs text-zinc-400 leading-relaxed select-none"
+                    {...contentProtection}
+                >
                     {challenge.intro}
                 </p>
+
                 <div className="mt-3 flex items-center gap-2">
                     <div className="flex-1 h-1.5 rounded-full bg-surface-3 overflow-hidden">
                         <motion.div
                             className="h-full bg-yellow"
                             initial={{ width: 0 }}
                             animate={{ width: `${progress}%` }}
-                            transition={{ type: "spring", stiffness: 200, damping: 30 }}
+                            transition={{
+                                type: "spring",
+                                stiffness: 200,
+                                damping: 30,
+                            }}
                         />
                     </div>
+
                     <span
                         className="text-[11px] font-mono text-zinc-400"
                         data-testid="challenge-progress"
@@ -342,10 +411,15 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                 </div>
             </div>
 
-            <div className="flex-1 overflow-auto px-3 py-3 space-y-2">
+            <div
+                className="flex-1 overflow-auto px-3 py-3 space-y-2 select-none"
+                {...contentProtection}
+                data-testid="challenge-steps-content"
+            >
                 {challenge.steps.map((s, i) => {
                     const isDone = i < stepIndex;
                     const isCurrent = i === stepIndex;
+
                     return (
                         <motion.div
                             key={i}
@@ -373,25 +447,42 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                                                 : "bg-surface-3 text-zinc-500")
                                     }
                                 >
-                                    {isDone ? <Check className="w-3 h-3" strokeWidth={4} /> : i + 1}
+                                    {isDone ? (
+                                        <Check className="w-3 h-3" strokeWidth={4} />
+                                    ) : (
+                                        i + 1
+                                    )}
                                 </div>
+
                                 <div className="flex-1 min-w-0">
                                     <p
-    className={
-        "text-sm select-none " +
-        (isDone
-            ? "text-zinc-500 line-through"
-            : isCurrent
-                ? "text-white"
-                : "text-zinc-400")
-    }
-    onCopy={(e) => e.preventDefault()}
-    onCut={(e) => e.preventDefault()}
-    onContextMenu={(e) => e.preventDefault()}
->
-    {s.text}
-</p>
-                                    
+                                        className={
+                                            "text-sm select-none " +
+                                            (isDone
+                                                ? "text-zinc-500 line-through"
+                                                : isCurrent
+                                                    ? "text-white"
+                                                    : "text-zinc-400")
+                                        }
+                                    >
+                                        {s.text}
+                                    </p>
+
+                                    {/* Hint section */}
+                                    {s.hint && (
+                                        <div className="mt-3 p-3 rounded-md border border-yellow/30 bg-yellow/[0.05]">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <Lightbulb className="w-4 h-4 text-yellow" />
+                                                <span className="text-xs font-bold text-yellow">
+                                                    Hint
+                                                </span>
+                                            </div>
+
+                                            <p className="text-xs text-zinc-300 leading-relaxed select-none">
+                                                {s.hint}
+                                            </p>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </motion.div>
@@ -403,7 +494,11 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                         <motion.div
                             initial={{ opacity: 0, y: 8, scale: 0.96 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            transition={{ type: "spring", stiffness: 240, damping: 22 }}
+                            transition={{
+                                type: "spring",
+                                stiffness: 240,
+                                damping: 22,
+                            }}
                             className="mt-3 p-4 rounded-md border border-yellow/50 bg-gradient-to-br from-yellow/10 to-yellow/0"
                             data-testid="challenge-complete"
                         >
@@ -413,9 +508,11 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                                     Challenge complete!
                                 </span>
                             </div>
+
                             <p className="text-xs text-zinc-300 leading-relaxed">
                                 {challenge.outro}
                             </p>
+
                             {allDone && (
                                 <Button
                                     size="sm"
@@ -427,13 +524,16 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                                     Get your certificate
                                 </Button>
                             )}
+
                             <Button
                                 size="sm"
                                 onClick={onViewList}
                                 variant={allDone ? "ghost" : "default"}
                                 className={
                                     "mt-3 h-9 sm:h-7 font-semibold " +
-                                    (allDone ? "text-zinc-300 hover:text-white" : "bg-yellow text-black hover:bg-yellow/90")
+                                    (allDone
+                                        ? "text-zinc-300 hover:text-white"
+                                        : "bg-yellow text-black hover:bg-yellow/90")
                                 }
                                 data-testid="challenge-back-to-list"
                             >
@@ -450,6 +550,7 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                     <Zap className="w-3 h-3 text-yellow" />
                     Steps auto-check as you type
                 </span>
+
                 <Button
                     variant="ghost"
                     size="sm"
@@ -460,8 +561,7 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                     <ChevronLeft className="w-3.5 h-3.5 mr-1" />
                     All challenges
                 </Button>
-                {/* Abandon — fully drops the active pointer. Progress for this
-                    challenge is still preserved in `progress[id]`. */}
+
                 <Button
                     variant="ghost"
                     size="sm"
