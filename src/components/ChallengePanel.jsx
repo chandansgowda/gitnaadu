@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import PersonalProgressAnalysis from "./PersonalProgressAnalysis";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Sheet,
@@ -280,6 +281,12 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                     );
                 })}
             </ul>
+            <PersonalProgressAnalysis
+                challenges={challenges}
+                progress={progress}
+                completed={completed}
+            />
+
             <div className="px-5 py-4 border-t border-surface-3 flex items-center justify-between">
                 <span className="text-[11px] text-zinc-500">
                     Progress persists in your browser
