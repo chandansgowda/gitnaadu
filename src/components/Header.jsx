@@ -415,7 +415,7 @@ export const Header = ({
                     disabled={!canRedo}
                     className="text-zinc-300 hover:text-white hover:bg-surface-2 disabled:opacity-40 px-2"
                     data-testid="header-redo-btn"
-                    title="Redo (Ctrl/⌘+Shift+Z)"
+                    title="Redo (Ctrl+Shift+Z or Ctrl+Y)"
                     aria-label="Redo"
                 >
                     <Redo2 className="w-4 h-4" />
@@ -427,7 +427,7 @@ export const Header = ({
                     onClick={onOpenChallenges}
                     className="text-zinc-300 hover:text-white hover:bg-surface-2 relative"
                     data-testid="header-challenges-btn"
-                    title="Guided Challenges"
+                    title="Guided Challenges (Alt+C)"
                 >
                     <Trophy className="w-4 h-4 mr-1.5 text-yellow" />
                     <span className="hidden sm:inline">Challenges</span>

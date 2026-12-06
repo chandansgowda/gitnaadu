@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Sheet,
@@ -111,6 +111,7 @@ export const ChallengePanel = ({
                     />
                 ) : (
                     <ChallengeList
+                        isOpen={open}
                         challenges={challenges.all}
                         progress={progress}
                         completed={completed}
@@ -180,8 +181,54 @@ const CertificateCard = ({ done, total, onOpen }) => {
     );
 };
 
-const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onReset, onResetOne, onOpenCertificate }) => {
+const ChallengeList = ({ isOpen, challenges, progress, completed, activeId, onStart, onReset, onResetOne, onOpenCertificate }) => {
     const doneCount = challenges.filter((c) => completed[c.id]).length;
+
+    const [selectedIndex, setSelectedIndex] = useState(() => {
+        const idx = challenges.findIndex((c) => c.id === activeId);
+        return idx >= 0 ? idx : 0;
+    });
+
+    const challengeRefs = useRef([]);
+
+    // Sync selection when activeId changes or panel opens
+    useEffect(() => {
+        if (!isOpen) return;
+        const idx = challenges.findIndex((c) => c.id === activeId);
+        if (idx >= 0) setSelectedIndex(idx);
+    }, [isOpen, activeId, challenges]);
+
+    // Keep the keyboard-selected item visible inside the scrollable container
+    useEffect(() => {
+        challengeRefs.current[selectedIndex]?.scrollIntoView({
+            block: "nearest",
+            behavior: "smooth",
+        });
+    }, [selectedIndex]);
+
+    // Global keydown listener (active only while the list view is open)
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handleKeyDown = (e) => {
+
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setSelectedIndex((prev) => (prev + 1) % challenges.length);
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setSelectedIndex((prev) => (prev - 1 + challenges.length) % challenges.length);
+            } else if (e.key === "Enter") {
+                e.preventDefault();
+                const target = challenges[selectedIndex];
+                if (target) onStart(target.id);
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isOpen, challenges, selectedIndex, onStart]);
+
     return (
         <div className="flex-1 overflow-auto" data-testid="challenge-list">
             <div className="px-5 py-3 text-[11px] text-zinc-400 leading-relaxed">
@@ -193,17 +240,21 @@ const ChallengeList = ({ challenges, progress, completed, activeId, onStart, onR
                 <CertificateCard done={doneCount} total={challenges.length} onOpen={onOpenCertificate} />
             </div>
             <ul className="px-3 pb-3 space-y-2">
-                {challenges.map((c) => {
+                {challenges.map((c,idx) => {
                     const isDone = !!completed[c.id];
                     const inProgress = !isDone && (progress?.[c.id] || 0) > 0;
                     const isActive = activeId === c.id;
+                    const isSelected = idx === selectedIndex;
                     const stepsDone = progress?.[c.id] || 0;
                     return (
                         <li
                             key={c.id}
+                            ref={(el) => (challengeRefs.current[idx] = el)}
                             className={
                                 "border rounded-md overflow-hidden transition-colors " +
-                                (isActive
+                                (isSelected 
+                                    ? "border-yellow bg-yellow/[0.08] ring-1 ring-yellow/50"
+                                    :isActive
                                     ? "border-yellow/70 bg-yellow/[0.04]"
                                     : "border-surface-3 bg-surface-2/30 hover:border-yellow/40")
                             }

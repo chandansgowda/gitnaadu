@@ -132,8 +132,15 @@ export const WelcomeOverlay = ({ open, onOpenChange, onStart }) => {
                         </div>
                         <div className="mt-5 sm:mt-7 flex items-center justify-between gap-4">
                             <code className="font-mono text-xs text-zinc-500 hidden md:block">
-                                Tip: press ↑ ↓ for history, Tab for path
-                                completion
+                                <ul>Tips: 
+                                    <li>↑   ↓   : Navigate history</li>
+                                    <li>Tab     :   Path completion</li>
+                                    <li>Ctrl + `: Open terminal</li>
+                                    <li>Ctrl + L: Clear terminal</li>
+                                    <li>Alt  + C : Open challenges </li>
+                                    <li>Alt  + 1,2,3,4,5 : Output Tabs </li>
+                                    <li>Backspace: Go back to challenges list</li>
+                                </ul>
                             </code>
                             <Button
                                 onClick={start}

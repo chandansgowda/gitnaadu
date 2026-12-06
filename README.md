@@ -25,6 +25,17 @@ form, and `public/privacy.html` for the privacy policy.
 - **Tailwind CSS 3** + [`tailwindcss-animate`] — styling (shadcn/ui-style tokens)
 - **Radix UI**, **lucide-react**, **framer-motion**, **sonner** — UI primitives
 
+## Keyboard shortcuts to navigate
+- **↑   ↓** - Navigate History
+- **Tab** - Path Completion
+- **Ctrl + `** - Focus Terminal
+- **Ctrl + L** - Clear Terminal
+- **Ctrl + S** - Save File
+- **Alt + C** - Open Guided Challenges
+- **Alt + 1,2,3,4,5** - Switch between Git Files Edior Diff Remote tabs
+- **Backspace** - Back to Challenges List from active challenge view
+- **Esc** - Close Welcome Overlay
+
 ## Getting started
 
 ```bash

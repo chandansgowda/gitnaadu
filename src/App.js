@@ -277,7 +277,15 @@ export default function App() {
     useEffect(() => {
         const onKey = (e) => {
             const meta = e.ctrlKey || e.metaKey;
-            if (!meta) return;
+            if (meta){
+            if(e.code === 'Backquote' && !challengesOpen){
+                e.preventDefault()
+                if (terminalFocus !== 0) {
+                    setTerminalFocus((n) => n + 1)
+                    sound.play("toggle") 
+                }
+                           
+            }
             const tag = (e.target?.tagName || "").toLowerCase();
             // Don't hijack Cmd+Z while typing in textarea/input (let browser undo text)
             if (tag === "textarea" || tag === "input") return;
@@ -291,10 +299,60 @@ export default function App() {
                 e.preventDefault();
                 onRedo();
             }
+        }else if(e.altKey){
+            if(e.key.toLowerCase() === "c"){
+                e.preventDefault()
+                setChallengesOpen((challengesOpen)=> !challengesOpen)
+            }else if (e.code === 'Digit1') {
+                e.preventDefault();
+                setTab("git");
+                sound.play("toggle")
+            }else if (e.code === 'Digit2') {
+                e.preventDefault();
+                setTab("files");
+                sound.play("toggle")
+            }else if (e.code === 'Digit3') {
+                e.preventDefault();
+                setTab("editor");
+                sound.play("toggle")
+            }else if (e.code === 'Digit4') {
+                e.preventDefault();
+                setTab("diff");
+                sound.play("toggle")
+            }else if (e.code === 'Digit5') {
+                e.preventDefault();
+                setTab("remote");
+                sound.play("toggle")
+            } 
+
+        }else if(e.key === "Escape"){
+            setWelcomeOpen(false)
+            setChallengesOpen(false)
+            setCertificateOpen(false)
+            setTerminalFocus((n) => n + 1)
+        }else if (e.key === "Backspace"){
+            if(challengesOpen && challengeView === "active"){
+                e.preventDefault()
+                setChallengeView("list")
+            }
+        }
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
     }, [onUndo, onRedo]);
+
+    //associated with challenges panel(Alt+C) and onOpenChallenges handler 
+    useEffect(() => {
+        if (!challengesOpen) {
+            setTerminalFocus((n) => n + 1)
+             sound.play("toggle")
+        }else{
+            //if there is active challenge jump to it
+         setChallengeView(challenges.active ? "active" : "list")
+            sound.play("toggle")
+        }
+
+    },[challengesOpen])
 
     const onSelectCommit = useCallback(
         (id) => {
@@ -395,9 +453,7 @@ export default function App() {
             }}
             onOpenChallenges={() => {
                 setChallengesOpen(true);
-                // If there's an active challenge, jump straight to it.
-                setChallengeView(challenges.active ? "active" : "list");
-                sound.play("toggle");
+                // If there's an active challenge, jump straight to it(Implemented it in useEffect above).
             }}
             challengesDone={Object.keys(challenges.completed || {}).length}
             challengesTotal={challenges.all.length}
