@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Sheet,
@@ -45,6 +45,7 @@ export const ChallengePanel = ({
     onOpenCertificate,
     side = "right",
 }) => {
+    const [visibleHints, setVisibleHints] = useState(() => new Set());
     const stats = useMemo(() => {
         const done = Object.keys(completed || {}).length;
         return { done, total: challenges.all.length };
@@ -387,12 +388,30 @@ const ActiveChallenge = ({ challenge, stepIndex, onStop, onViewList, allDone, on
                                         {s.text}
                                     </p>
                                     {isCurrent && s.hint && (
+                                        <>
+                                        <button
+                                            type="button"
+                                            onClick={() => setVisibleHints((current) => {
+                                                const next = new Set(current);
+                                                if (next.has(i)) next.delete(i);
+                                                else next.add(i);
+                                                return next;
+                                            })}
+                                            className="mt-2 inline-flex items-center gap-1 rounded border border-yellow/40 px-2 py-1 text-[11px] font-medium text-yellow hover:bg-yellow/10 transition-colors"
+                                            aria-expanded={visibleHints.has(i)}
+                                        >
+                                            <Lightbulb className="w-3 h-3" />
+                                            {visibleHints.has(i) ? "Hide Hint" : "Show Hint"}
+                                        </button>
+                                        {visibleHints.has(i) && (
                                         <div className="mt-2 flex items-start gap-1.5 px-2 py-1.5 rounded bg-surface-1/80 border border-surface-3">
                                             <Lightbulb className="w-3 h-3 text-yellow flex-shrink-0 mt-0.5" />
                                             <code className="font-mono text-[11px] text-yellow break-all select-none">
                                                 {s.hint}
                                             </code>
                                         </div>
+                                        )}
+                                        </>
                                     )}
                                 </div>
                             </div>
